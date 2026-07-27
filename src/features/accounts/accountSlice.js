@@ -2,12 +2,17 @@ const accountInitialState = {
   balance: 0,
   loan: 0,
   loanPurpose: "",
+  convertingCurrency: false,
 };
 
 export default function reducer(state = accountInitialState, action) {
   switch (action.type) {
     case "account/deposit":
-      return { ...state, balance: state.balance + action.payload };
+      return {
+        ...state,
+        balance: state.balance + action.payload,
+        convertingCurrency: false,
+      };
     case "account/withdraw":
       return { ...state, balance: state.balance - action.payload };
     case "account/loan":
@@ -24,14 +29,50 @@ export default function reducer(state = accountInitialState, action) {
         loan: 0,
         loanPurpose: "",
       };
+    case "account/convertingCurrency":
+      return {
+        ...state,
+        convertingCurrency: true,
+      };
     default:
       return state;
   }
 }
 
-export function deposit(amount) {
-  return { type: "account/deposit", payload: amount };
+export function deposit(amount, currency) {
+  if (currency === "USD") return { type: "account/deposit", payload: amount };
+
+  return async function (dispatch, getState) {
+    dispatch({ type: "account/convertingCurrency" });
+
+    try {
+      const res = await fetch(
+        `https://api.frankfurter.app?amount=${amount}&from=${currency}&to=USD`,
+      );
+
+      if (!res.ok) throw new Error("Could not fetch conversion rates");
+
+      const data = await res.json();
+      const converted = data.rates.USD;
+
+      await new Promise((res) =>
+        setTimeout(() => {
+          console.log(
+            `converted ${amount} ${currency} to ${converted} USD. Timeout Completed.`,
+          );
+          res();
+        }, 5000),
+      );
+
+      dispatch({ type: "account/deposit", payload: converted });
+    } catch (error) {
+      console.error(error);
+      // Fallback or dispatch an error action if you have one
+      dispatch({ type: "account/deposit", payload: amount });
+    }
+  };
 }
+
 export function withdraw(amount) {
   return { type: "account/withdraw", payload: amount };
 }

@@ -20,7 +20,7 @@ function AccountOperations() {
   const [currency, setCurrency] = useState("USD");
 
   function handleDeposit() {
-    dispatch(deposit(depositAmount));
+    dispatch(deposit(depositAmount, currency));
     setDepositAmount("");
   }
 
