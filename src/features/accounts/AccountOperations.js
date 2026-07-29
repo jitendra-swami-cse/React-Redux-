@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  deposit,
-  loan,
-  payLoan,
-  withdraw,
-} from "./features/accounts/accountSlice";
+import { deposit, loan, payLoan, withdraw } from "./accountSlice";
 
 function AccountOperations() {
   const dispatch = useDispatch();
@@ -31,8 +26,8 @@ function AccountOperations() {
 
   function handleRequestLoan() {
     dispatch(loan(loanAmount, loanPurpose));
-    setLoanAmount(loanAmount);
-    setLoanPurpose(loanPurpose);
+    setLoanAmount("");
+    setLoanPurpose("");
   }
 
   function handlePayLoan() {
