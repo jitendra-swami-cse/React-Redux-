@@ -1,18 +1,24 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { deposit, loan, payLoan, withdraw } from "./accountSlice";
+import { deposit, requestLoan, payLoan, withdraw } from "./accountSlice";
+import Store from "../../Store";
+import { updateName } from "../customers/customerSlice";
 
 function AccountOperations() {
   const dispatch = useDispatch();
-  const { loan: currLoan, loanPurpose: currLoanPurpose } = useSelector(
-    (s) => s.account,
-  );
+  const {
+    loan: currLoan,
+    loanPurpose: currLoanPurpose,
+    convertingCurrency,
+  } = useSelector((s) => s.account);
 
   const [depositAmount, setDepositAmount] = useState("");
   const [withdrawalAmount, setWithdrawalAmount] = useState("");
   const [loanAmount, setLoanAmount] = useState("");
   const [loanPurpose, setLoanPurpose] = useState("");
   const [currency, setCurrency] = useState("USD");
+
+  const [newName, setNewName] = useState("");
 
   function handleDeposit() {
     dispatch(deposit(depositAmount, currency));
@@ -25,15 +31,19 @@ function AccountOperations() {
   }
 
   function handleRequestLoan() {
-    dispatch(loan(loanAmount, loanPurpose));
+    dispatch(requestLoan(loanAmount, loanPurpose));
     setLoanAmount("");
     setLoanPurpose("");
+    console.log(Store.getState("account"));
   }
 
   function handlePayLoan() {
     dispatch(payLoan());
     setLoanAmount("");
     setLoanPurpose("");
+  }
+  function handleUpdateName() {
+    dispatch(updateName(newName));
   }
 
   return (
@@ -56,7 +66,9 @@ function AccountOperations() {
             <option value="GBP">British Pound</option>
           </select>
 
-          <button onClick={handleDeposit}>Deposit {depositAmount}</button>
+          <button onClick={handleDeposit} disabled={convertingCurrency}>
+            {convertingCurrency ? "Converting...." : "Deposit"} {depositAmount}
+          </button>
         </div>
 
         <div>
@@ -94,6 +106,14 @@ function AccountOperations() {
             &emsp;
           </span>
           <button onClick={handlePayLoan}>Pay loan</button>
+        </div>
+        <div>
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="New Name"
+          />
+          <button onClick={handleUpdateName}>Update Name</button>
         </div>
       </div>
     </div>
